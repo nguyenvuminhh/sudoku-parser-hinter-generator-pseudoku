@@ -9,6 +9,13 @@ import { gridToPayload, parsePuzzleText } from "../lib/sudoku-state";
 
 import PseudokuPage from "./page";
 
+// Crop geometry has its own tests; pass the image through to exercise review.
+vi.mock("../components/ImageCropDialog", () => ({
+  ImageCropDialog: ({ file, onImport }: { file: File; onImport: (file: File) => void }) => (
+    <button onClick={() => onImport(file)}>Import cropped image</button>
+  )
+}));
+
 vi.mock("../lib/puzzle-services", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../lib/puzzle-services")>();
   return {
@@ -38,6 +45,7 @@ vi.mock("../hooks/useHintEngine", () => ({
 
 const api = await import("../lib/puzzle-services");
 const requestGeneratedPuzzleMock = vi.mocked(api.requestGeneratedPuzzle);
+const recognizeImageMock = vi.mocked(api.recognizeImage);
 const SOLVABLE_PUZZLE =
   "530070000600195000098000060800060003400803001700020006060000280000419005000080079";
 const NEAR_COMPLETE_SOLUTION =
@@ -146,6 +154,67 @@ describe("PseudokuPage", () => {
     // Quick fill stays on by default after confirming.
     const menu = await openMore(user);
     expect(within(menu).getByRole("button", { name: /^quick fill$/i }).getAttribute("aria-pressed")).toBe("true");
+  });
+
+  async function importImage(user: ReturnType<typeof userEvent.setup>, puzzle = SOLVABLE_PUZZLE) {
+    recognizeImageMock.mockResolvedValue({
+      cells: parsePuzzleText(puzzle).map((value, index) => ({
+        row: Math.floor(index / 9) + 1, col: index % 9 + 1, value, confidence: 0.5
+      })),
+      warnings: ["Review the classified digits."]
+    });
+    const { container } = render(<PseudokuPage />);
+    await user.upload(container.querySelector('input[type="file"]')!, new File(["image"], "puzzle.png", { type: "image/png" }));
+    await user.click(screen.getByRole("button", { name: /import cropped image/i }));
+    await screen.findByRole("button", { name: /edit clues/i });
+  }
+
+  it("preserves imported clues when editing and corrects a cell with the keypad", async () => {
+    const user = userEvent.setup();
+    await importImage(user);
+
+    await user.click(screen.getByRole("button", { name: /edit clues/i }));
+    expect(within(cell(1, 1)).getByText("5")).toBeDefined();
+    expect(within(cell(1, 2)).getByText("3")).toBeDefined();
+    await user.click(cell(1, 1));
+    await user.click(screen.getByRole("button", { name: "4" }));
+    expect(within(cell(1, 1)).getByText("4")).toBeDefined();
+    expect(cell(1, 1).className).not.toContain("low-confidence");
+    expect(cell(1, 3).className).toContain("selected");
+    await user.click(cell(1, 1));
+    await user.click(screen.getByRole("button", { name: /erase cell/i }));
+    expect(within(cell(1, 1)).queryByText("4")).toBeNull();
+    expect(within(cell(1, 2)).getByText("3")).toBeDefined();
+  });
+
+  it("corrects and clears multiple imported cells before locking the reviewed clues", async () => {
+    const user = userEvent.setup();
+    await importImage(user);
+    await user.click(screen.getByRole("button", { name: /edit clues/i }));
+    await user.click(cell(1, 1));
+    await user.keyboard("[AltLeft>]");
+    await user.click(cell(1, 2));
+    await user.keyboard("[/AltLeft]4");
+    expect(within(cell(1, 1)).getByText("4")).toBeDefined();
+    expect(within(cell(1, 2)).getByText("4")).toBeDefined();
+    await user.click(screen.getByRole("button", { name: /erase cell/i }));
+    expect(within(cell(1, 1)).queryByText("4")).toBeNull();
+    expect(within(cell(1, 2)).queryByText("4")).toBeNull();
+    await user.click(cell(1, 1));
+    await user.keyboard("5");
+    await user.click(screen.getByRole("button", { name: /start solving/i }));
+    expect(cell(1, 1).getAttribute("aria-label")).toContain("loaded clue");
+    await user.keyboard("1");
+    await user.click(cell(1, 1));
+    expect(within(cell(1, 1)).getByText("5")).toBeDefined();
+  });
+
+  it("keeps all keypad digits available when correcting an imported board", async () => {
+    const user = userEvent.setup();
+    await importImage(user, `555555555${"0".repeat(72)}`);
+    await user.click(cell(2, 1));
+    await user.click(screen.getByRole("button", { name: "5" }));
+    expect(within(cell(2, 1)).getByText("5")).toBeDefined();
   });
 
   it("adds corner notes in corner mode", async () => {

@@ -105,6 +105,19 @@ test("imports an image through the workspace without any API requests", async ({
   await expect(page.getByRole("gridcell").nth(0)).toContainText("7");
   await expect(page.getByRole("gridcell").nth(40)).toContainText("6");
   await expect(page.getByRole("gridcell").nth(80)).toContainText("2");
+  await page.getByRole("button", { name: "Edit clues", exact: true }).click();
+  await expect(page.getByRole("gridcell").nth(0)).toContainText("7");
+  await page.getByRole("gridcell").nth(0).click();
+  await page.getByRole("button", { name: "8", exact: true }).click();
+  await expect(page.getByRole("gridcell").nth(0)).toContainText("8");
+  await page.getByRole("gridcell").nth(0).click();
+  await page.getByRole("gridcell").nth(40).click({ modifiers: ["Alt"] });
+  await page.getByRole("button", { name: "Erase cell", exact: true }).click();
+  await expect(page.getByRole("gridcell").nth(0)).toBeEmpty();
+  await expect(page.getByRole("gridcell").nth(40)).toBeEmpty();
+  await expect(page.getByRole("gridcell").nth(80)).toContainText("2");
+  await page.getByRole("button", { name: "Start solving", exact: true }).click();
+  await expect(page.getByRole("gridcell").nth(80)).toHaveAccessibleName(/loaded clue/);
   expect(apiRequests).toEqual([]);
 });
 

@@ -116,40 +116,38 @@ export default function PseudokuPage() {
             </div>
 
             {game.isSolving ? (
-              <>
-                <SolvingControls
-                  busyLabel={game.busyLabel}
-                  canUndo={game.undoStack.length > 0}
-                  canRedo={game.redoStack.length > 0}
-                  entryMode={game.entryMode}
-                  autoFill={game.autoFill}
-                  quickFillMode={game.quickFillMode}
-                  isValid={game.validation.valid}
-                  canShare={game.canSharePuzzle}
-                  onUndo={game.undo}
-                  onRedo={game.redo}
-                  onEntryModeChange={game.changeEntryMode}
-                  onToggleNoteMode={game.toggleNoteMode}
-                  onToggleQuickFill={game.toggleQuickFillMode}
-                  onToggleAutoFill={game.toggleAutoFill}
-                  onCheck={game.check}
-                  onShare={() => void game.copyShareLink()}
-                  onNewPuzzle={game.reset}
-                />
-                <Keypad
-                  digitCounts={game.digitCounts}
-                  selectedNotes={game.selectedNotes}
-                  quickFillDigit={game.quickFillDigit}
-                  quickFillMode={game.quickFillMode}
-                  entryMode={game.entryMode}
-                  isSolving={game.isSolving}
-                  selectionAllGiven={game.selectionAllGiven}
-                  selectionAllFilled={game.selectionAllFilled}
-                  showRemainingCounts={game.settings.showRemainingCounts}
-                  onDigit={game.pressDigit}
-                />
-              </>
+              <SolvingControls
+                busyLabel={game.busyLabel}
+                canUndo={game.undoStack.length > 0}
+                canRedo={game.redoStack.length > 0}
+                entryMode={game.entryMode}
+                autoFill={game.autoFill}
+                quickFillMode={game.quickFillMode}
+                isValid={game.validation.valid}
+                canShare={game.canSharePuzzle}
+                onUndo={game.undo}
+                onRedo={game.redo}
+                onEntryModeChange={game.changeEntryMode}
+                onToggleNoteMode={game.toggleNoteMode}
+                onToggleQuickFill={game.toggleQuickFillMode}
+                onToggleAutoFill={game.toggleAutoFill}
+                onCheck={game.check}
+                onShare={() => void game.copyShareLink()}
+                onNewPuzzle={game.reset}
+              />
             ) : null}
+            <Keypad
+              digitCounts={game.digitCounts}
+              selectedNotes={game.selectedNotes}
+              quickFillDigit={game.quickFillDigit}
+              quickFillMode={game.quickFillMode}
+              entryMode={game.entryMode}
+              isSolving={game.isSolving}
+              selectionAllGiven={game.selectionAllGiven}
+              selectionAllFilled={game.selectionAllFilled}
+              showRemainingCounts={game.settings.showRemainingCounts}
+              onDigit={game.pressDigit}
+            />
           </div>
         </section>
 
@@ -173,7 +171,12 @@ export default function PseudokuPage() {
               onUploadClick={imageImport.openFilePicker}
               onConfirm={game.startSolving}
               onShare={() => void game.copyShareLink()}
-              onEdit={game.reset}
+              onEdit={() => {
+                const index = game.selectedIndex >= 0 ? game.selectedIndex : 0;
+                if (game.selectedIndex < 0) game.moveSelectionBy("right");
+                boardLayout.stackRef.current?.querySelectorAll<HTMLButtonElement>('[role="gridcell"]')[index]?.focus();
+                game.notify("Select cells and use 1–9 or the keypad to correct clues. Use the eraser to clear them.");
+              }}
               onDragOver={imageImport.handleDragOver}
               onDragLeave={imageImport.handleDragLeave}
               onDrop={imageImport.handleDrop}

@@ -39,7 +39,7 @@ export function Keypad({
 
   // A digit is "done" once all nine copies are on the board. Colors never
   // complete, so every swatch always shows.
-  const isComplete = (digit: number) => entryMode !== "color" && digitCounts[digit] >= 9;
+  const isComplete = (digit: number) => isSolving && entryMode !== "color" && digitCounts[digit] >= 9;
 
   return (
     <div className="keypad" aria-label="Digit entry">

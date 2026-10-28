@@ -100,7 +100,7 @@ export function LoadingControls({
           <Pencil size={16} />
           <span>Edit clues</span>
         </button>
-        <p className="hint-line">Givens lock once you begin — you can reset anytime.</p>
+        <p className="hint-line">Select one or more cells and use 1–9 or the keypad to edit clues. Givens lock when you start solving.</p>
       </div>
     );
   }

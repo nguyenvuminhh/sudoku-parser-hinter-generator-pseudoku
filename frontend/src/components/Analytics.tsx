@@ -8,7 +8,8 @@ export function Analytics() {
 
   useEffect(() => {
     const privacy = navigator as Navigator & { globalPrivacyControl?: boolean };
-    setEnabled(navigator.doNotTrack !== "1" && !privacy.globalPrivacyControl);
+    const localPreview = ["localhost", "127.0.0.1", "[::1]"].includes(window.location.hostname);
+    setEnabled(!localPreview && navigator.doNotTrack !== "1" && !privacy.globalPrivacyControl);
   }, []);
 
   if (!enabled) return null;

@@ -28,8 +28,14 @@ or import a photo or screenshot of a Sudoku grid. The hint panel explains logica
 deductions and highlights the cells behind each step so you can continue solving.
 
 The app runs entirely in your browser. All puzzle selection, validation, solving,
-hints, and image parsing happen on your device. There are no accounts, databases,
-app servers, or external runtime services.
+hints, and image parsing happen on your device. There are no accounts, databases
+or app servers. Personal HQ Analytics records aggregate page views; puzzle contents
+and images are not sent to analytics. See the [privacy statement](https://pseudoku.duckdns.org/privacy).
+
+Analytics removes query strings and URL fragments and respects Do Not Track and
+Global Privacy Control. Collection uses the Personal HQ collector at
+`https://nguyenvuminh.duckdns.org/headquarter/analytics/collect/pseudoku/`.
+The application remains statically hosted on Vercel.
 
 Live app: [pseudoku.duckdns.org](https://pseudoku.duckdns.org).
 

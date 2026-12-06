@@ -13,7 +13,11 @@ export function Analytics() {
 
   if (!enabled) return null;
 
-  return <VercelAnalytics beforeSend={(event) => {
+  return <VercelAnalytics
+    scriptSrc="https://nguyenvuminh.duckdns.org/headquarter/analytics/collect/pseudoku/script.js"
+    viewEndpoint="https://nguyenvuminh.duckdns.org/headquarter/analytics/collect/pseudoku/view"
+    eventEndpoint="https://nguyenvuminh.duckdns.org/headquarter/analytics/collect/pseudoku/event"
+    beforeSend={(event) => {
     const url = new URL(event.url);
     url.search = "";
     url.hash = "";

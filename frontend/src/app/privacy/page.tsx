@@ -13,7 +13,7 @@ export default function PrivacyPage() {
 
       <section aria-labelledby="analytics-heading">
         <h2 id="analytics-heading">Website analytics</h2>
-        <p>We use Vercel Web Analytics to understand visits and improve the website. It records aggregate usage information such as page addresses, referring sites, visit times, approximate location, browser, operating system and device type. Vercel uses a request-derived visitor hash that expires after 24 hours; it does not use analytics cookies or track you across websites.</p>
+        <p>We use Personal HQ Analytics to understand visits and improve the website. It records aggregate usage information such as page addresses, referring sites, visit times, approximate location, browser, operating system and device type. Personal HQ uses a request-derived visitor hash that expires after 24 hours; it does not use analytics cookies or track you across websites.</p>
         <p>We remove query strings and fragments from page addresses before sending analytics. We send page views only, without custom events, puzzle contents, images or form values.</p>
         <p>Your browser’s Do Not Track or Global Privacy Control preference disables analytics here when enabled. This check happens silently. You can also block the analytics script using browser extensions. Read <a href="https://vercel.com/docs/analytics/privacy-policy" target="_blank" rel="noopener noreferrer">Vercel’s analytics privacy information</a> for more details.</p>
       </section>

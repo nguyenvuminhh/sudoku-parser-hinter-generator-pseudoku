@@ -3,6 +3,7 @@ import "@fontsource-variable/inter";
 import "@fontsource-variable/fraunces";
 import { APP_NAME, APP_DESCRIPTION } from "../lib/constants";
 import { assetUrl } from "../lib/static-assets";
+import { Analytics } from "../components/Analytics";
 
 import "./globals.css";
 
@@ -36,7 +37,11 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       </head>
       {/* Extensions (ColorZilla, Grammarly, …) inject attributes onto <body> before
           React hydrates; suppress the resulting attribute-mismatch warning. */}
-      <body suppressHydrationWarning>{children}</body>
+      <body suppressHydrationWarning>
+        {children}
+        <footer className="site-footer"><a href={assetUrl("privacy")}>Privacy</a></footer>
+        <Analytics />
+      </body>
     </html>
   );
 }

@@ -1,0 +1,22 @@
+"use client";
+
+import { Analytics as VercelAnalytics } from "@vercel/analytics/next";
+import { useEffect, useState } from "react";
+
+export function Analytics() {
+  const [enabled, setEnabled] = useState(false);
+
+  useEffect(() => {
+    const privacy = navigator as Navigator & { globalPrivacyControl?: boolean };
+    setEnabled(navigator.doNotTrack !== "1" && !privacy.globalPrivacyControl);
+  }, []);
+
+  if (!enabled) return null;
+
+  return <VercelAnalytics beforeSend={(event) => {
+    const url = new URL(event.url);
+    url.search = "";
+    url.hash = "";
+    return { ...event, url: url.toString() };
+  }} />;
+}
